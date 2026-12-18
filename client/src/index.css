@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; }
+body { @apply bg-ink text-slate-300 antialiased; }
+section[id] { scroll-margin-top: 5rem; }
+:focus-visible { outline: 2px solid #3B82F6; outline-offset: 3px; }
+
+@layer components {
+  .glass { @apply rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-md; }
+  .glass-hover { @apply transition duration-300 hover:border-brand/50 hover:shadow-[0_0_30px_-8px_rgba(59,130,246,.5)] active:scale-[.98]; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition duration-300 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-gradient-to-r from-brand to-violet text-white shadow-lg shadow-brand/25 hover:shadow-brand/50 hover:brightness-110; }
+  .btn-ghost { @apply btn border border-white/15 text-white hover:border-brand/60 hover:bg-white/5; }
+  .badge { @apply rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-medium text-blue-300 transition duration-200 hover:-rotate-3 hover:scale-110 hover:bg-brand/20; }
+  .grid-bg { background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
+}
+@keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-14px) } }
+.float { animation: float 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .float { animation: none } html { scroll-behavior: auto } }
+
+/* ---- hover + 3D extras --------------------------------------------------- */
+/* GSAP drives transforms on these, so CSS must not also animate transform. */
+[data-tilt], [data-magnetic], .btn {
+  transition-property: color, background-color, border-color, box-shadow, opacity, filter;
+}
+[data-tilt] { position: relative; }
+/* soft light that follows the cursor over a tilting card */
+[data-tilt]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity .3s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.10), transparent 45%);
+}
+[data-tilt]:hover::after { opacity: 1; }
+
+/* icons hop like a little bouncing ball when their card is hovered */
+@keyframes pop {
+  0% { transform: none }
+  30% { transform: translateY(-10px) scale(1.18) rotate(-10deg) }
+  55% { transform: translateY(0) scale(.92, 1.08) rotate(6deg) }
+  75% { transform: scale(1.05) rotate(-3deg) }
+  100% { transform: none }
+}
+.glass-hover:hover .pop-icon { animation: pop .7s ease-out; }
+
+/* waving hand in the hero title */
+@keyframes wave {
+  0%, 60%, 100% { transform: rotate(0) }
+  10%, 30% { transform: rotate(16deg) }
+  20%, 40% { transform: rotate(-10deg) }
+  50% { transform: rotate(8deg) }
+}
+.wave { display: inline-block; transform-origin: 70% 70%; animation: wave 2.6s ease-in-out 1.4s 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-hover:hover .pop-icon, .wave { animation: none }
+  .badge { transition: none }
+}
